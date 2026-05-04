@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: agrosense-db
+    environment:
+      POSTGRES_DB: agrosense
+      POSTGRES_USER: agrosense
+      POSTGRES_PASSWORD: agrosense
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U agrosense" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    container_name: agrosense-api
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/agrosense
+      DATABASE_USER: agrosense
+      DATABASE_PASS: agrosense
+      JWT_SECRET: sua-chave-secreta-minimo-256-bits-aqui
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
